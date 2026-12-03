@@ -49,6 +49,7 @@ INSTALLED_APPS = [
 
     # Local apps
     'accounts',
+    'organizations',
 ]
 
 MIDDLEWARE = [
