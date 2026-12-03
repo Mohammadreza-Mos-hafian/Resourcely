@@ -46,6 +46,9 @@ INSTALLED_APPS = [
 
     # Third party apps
     'rest_framework',
+
+    # Local apps
+    'accounts',
 ]
 
 MIDDLEWARE = [
@@ -110,7 +113,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'Asia/Tehran'
+TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
@@ -124,3 +127,5 @@ STATIC_URL = 'static/'
 
 MEDIA_ROOT = 'media'
 MEDIA_URL = 'media/'
+
+AUTH_USER_MODEL = 'accounts.User'
