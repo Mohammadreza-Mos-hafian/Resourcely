@@ -31,6 +31,11 @@ class Reservation(models.Model):
         blank=True,
     )
 
+    reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
     start_time = models.DateTimeField()
 
     end_time = models.DateTimeField()
@@ -71,5 +76,25 @@ class Reservation(models.Model):
                     start_time__lt=F('end_time')
                 ),
                 name='reservation_start_before_end',
-            )
+            ),
+            models.CheckConstraint(
+                condition=(
+                        Q(reviewer__isnull=True, reviewed_at__isnull=True) |
+                        Q(reviewer__isnull=False, reviewed_at__isnull=False)
+                ),
+                name='reservation_reviewer_reviewed_at_consistent',
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    status__in=[
+                        'pending',
+                        'confirmed',
+                        'completed',
+                        'cancelled',
+                        'rejected',
+                        'expired',
+                    ]
+                ),
+                name='reservation_status_valid',
+            ),
         ]
