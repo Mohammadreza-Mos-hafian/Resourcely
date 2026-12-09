@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Q
 from django.utils.text import slugify
 from django.conf import settings
 from django.utils import timezone
@@ -108,8 +109,8 @@ class Membership(models.Model):
 
             models.CheckConstraint(
                 condition=(
-                    models.Q(is_active=True, deactivated_at__isnull=True) |
-                    models.Q(is_active=False, deactivated_at__isnull=False)
+                        Q(is_active=True, deactivated_at__isnull=True) |
+                        Q(is_active=False, deactivated_at__isnull=False)
                 ),
                 name='membership_activation_state_consistent',
             )
