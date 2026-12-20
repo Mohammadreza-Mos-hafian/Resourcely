@@ -132,3 +132,10 @@ MEDIA_ROOT = 'media'
 MEDIA_URL = 'media/'
 
 AUTH_USER_MODEL = 'accounts.User'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+    'EXCEPTION_HANDLER': 'reservations.exception_handlers.custom_exception_handler',
+}
