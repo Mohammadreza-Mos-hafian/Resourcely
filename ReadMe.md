@@ -1,2 +1,0 @@
-# Resourcely
-$END$
