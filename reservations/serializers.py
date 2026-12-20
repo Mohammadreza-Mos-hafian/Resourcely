@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from .models import Reservation
+
 
 class CreateReservationSerializer(serializers.Serializer):
     start_time = serializers.DateTimeField()
@@ -18,3 +20,16 @@ class CreateReservationSerializer(serializers.Serializer):
             )
 
         return attrs
+
+
+class ReservationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Reservation
+        fields = [
+            'id',
+            'resource',
+            'start_time',
+            'end_time',
+            'status',
+            'description'
+        ]
