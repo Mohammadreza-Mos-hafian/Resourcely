@@ -23,6 +23,10 @@ urlpatterns = [
         include('resources.urls', namespace='resources')
     ),
     path(
+        'api/reservations/',
+        include('reservations.urls', namespace='reservations')
+    ),
+    path(
         'api-auth/',
         include('rest_framework.urls')
     ),
