@@ -6,12 +6,26 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 
 from django_filters.rest_framework import DjangoFilterBackend
 
+from organizations.models import Membership
+
 from .models import Reservation
-from .services import create_reservation
 from .pagination import ReservationPagination
+
 from .serializers import (
     CreateReservationSerializer,
     ReservationSerializer,
+)
+
+from .permissions import (
+    CanReviewReservation,
+    IsReservationRequester,
+)
+
+from .services import (
+    create_reservation,
+    cancel_reservation,
+    approve_reservation,
+    reject_reservation,
 )
 
 
@@ -51,6 +65,7 @@ class ReservationAPIView(GenericAPIView):
 
 class ReservationDetailAPIView(GenericAPIView):
     serializer_class = ReservationSerializer
+
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
@@ -114,3 +129,84 @@ class ReservationListAPIView(GenericAPIView):
         )
 
         return self.get_paginated_response(serializer.data)
+
+
+class ApproveReservationAPIView(GenericAPIView):
+    serializer_class = ReservationSerializer
+
+    permission_classes = [
+        IsAuthenticated,
+        CanReviewReservation,
+    ]
+
+    def get_queryset(self):
+        return Reservation.objects.select_related(
+            'resource',
+            'resource__organization',
+        )
+
+    def post(self, request, *args, **kwargs):
+        reservation = self.get_object()
+
+        reservation = approve_reservation(
+            reservation=reservation,
+            user=request.user
+        )
+
+        serializer = self.get_serializer(reservation)
+
+        return Response(serializer.data)
+
+
+class RejectReservationAPIView(GenericAPIView):
+    serializer_class = ReservationSerializer
+
+    permission_classes = [
+        IsAuthenticated,
+        CanReviewReservation,
+    ]
+
+    def get_queryset(self):
+        return Reservation.objects.select_related(
+            'resource',
+            'resource__organization'
+        )
+
+    def post(self, request, *args, **kwargs):
+        reservation = self.get_object()
+
+        reservation = reject_reservation(
+            reservation=reservation,
+            user=request.user
+        )
+
+        serializer = self.get_serializer(reservation)
+
+        return Response(serializer.data)
+
+
+class CancelReservationAPIView(GenericAPIView):
+    serializer_class = ReservationSerializer
+
+    permission_classes = [
+        IsAuthenticated,
+        IsReservationRequester,
+    ]
+
+    def get_queryset(self):
+        return Reservation.objects.select_related(
+            'requester'
+        )
+
+    def post(self, request, *args, **kwargs):
+        reservation = self.get_object()
+
+        reviewer = Membership
+
+        reservation = cancel_reservation(
+            reservation=reservation
+        )
+
+        serializer = self.get_serializer(reservation)
+
+        return Response(serializer.data)

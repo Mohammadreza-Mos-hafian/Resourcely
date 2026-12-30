@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from resources.models import Resource
 from organizations.models import Membership
+from accounts.models import User
 
 from .models import Reservation
 from .exceptions import (
@@ -14,7 +15,11 @@ from .exceptions import (
     ReservationDurationError,
     ResourceNotFoundError,
     ResourceUnavailableError,
-    MembershipNotFoundError
+    MembershipNotFoundError,
+    ReservationNotCancellableError,
+    ReservationNotApprovableError,
+    ReservationNotRejectableError,
+    ReservationReviewPermissionDeniedError,
 )
 
 
@@ -26,7 +31,7 @@ def create_reservation(
         start_time,
         end_time,
         description=''
-):
+) -> Reservation:
     now = timezone.now()
 
     try:
@@ -117,5 +122,115 @@ def create_reservation(
         description=description,
         expires_at=expires_at,
     )
+
+    return reservation
+
+
+def approve_reservation(
+        *,
+        reservation: Reservation,
+        user: User
+) -> Reservation:
+    if reservation.status != Reservation.ReservationStatus.PENDING:
+        raise ReservationNotApprovableError(
+            'This reservation cannot be approved.'
+        )
+
+    reviewer = Membership.objects.filter(
+        user=user,
+        organization=reservation.resource.organization,
+        is_active=True,
+        role__in=[
+            Membership.UserRole.ADMIN,
+            Membership.UserRole.MANAGER,
+        ]
+    ).first()
+
+    if not reviewer:
+        raise ReservationReviewPermissionDeniedError(
+            'You do not have permission to review this reservation.'
+        )
+
+    reservation.reviewer = reviewer
+    reservation.reviewed_at = timezone.now()
+
+    reservation.expires_at = None
+
+    reservation.status = Reservation.ReservationStatus.CONFIRMED
+
+    reservation.save(update_fields=[
+        'status',
+        'reviewer',
+        'reviewed_at',
+        'expires_at',
+        'updated_at',
+    ])
+
+    return reservation
+
+
+def reject_reservation(
+        *,
+        reservation: Reservation,
+        user: User
+) -> Reservation:
+    if reservation.status != Reservation.ReservationStatus.PENDING:
+        raise ReservationNotRejectableError(
+            'This reservation cannot be rejected.'
+        )
+
+    reviewer = Membership.objects.filter(
+        user=user,
+        organization=reservation.resource.organization,
+        is_active=True,
+        role__in=[
+            Membership.UserRole.ADMIN,
+            Membership.UserRole.MANAGER,
+        ]
+    ).first()
+
+    if not reviewer:
+        raise ReservationReviewPermissionDeniedError(
+            'You do not have permission to review this reservation.'
+        )
+
+    reservation.reviewer = reviewer
+    reservation.reviewed_at = timezone.now()
+
+    reservation.expires_at = None
+
+    reservation.status = Reservation.ReservationStatus.REJECTED
+
+    reservation.save(update_fields=[
+        'status',
+        'reviewer',
+        'reviewed_at',
+        'expires_at',
+        'updated_at',
+    ])
+
+    return reservation
+
+
+def cancel_reservation(
+        *,
+        reservation: Reservation
+) -> Reservation:
+    cancellable_statuses = [
+        Reservation.ReservationStatus.PENDING,
+        Reservation.ReservationStatus.CONFIRMED,
+    ]
+
+    if reservation.status not in cancellable_statuses:
+        raise ReservationNotCancellableError(
+            'This reservation cannot be cancelled.'
+        )
+
+    reservation.status = Reservation.ReservationStatus.CANCELLED
+
+    reservation.save(update_fields=[
+        'status',
+        'updated_at'
+    ])
 
     return reservation
