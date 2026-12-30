@@ -6,7 +6,7 @@ app_name = 'resources'
 
 urlpatterns = [
     path(
-        '<int:resource_id>/reservations/',
+        '<int:resource_id>/reserve/',
         ReservationAPIView.as_view(),
-        name='create-reservation'),
+        name='resource-reserve'),
 ]
