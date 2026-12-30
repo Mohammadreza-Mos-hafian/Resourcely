@@ -8,7 +8,11 @@ from .exceptions import (
     ReservationDurationError,
     ResourceNotFoundError,
     ResourceUnavailableError,
-    MembershipNotFoundError
+    MembershipNotFoundError,
+    ReservationNotCancellableError,
+    ReservationNotApprovableError,
+    ReservationNotRejectableError,
+    ReservationReviewPermissionDeniedError,
 )
 
 exception_status_codes = {
@@ -18,6 +22,10 @@ exception_status_codes = {
     ResourceNotFoundError: status.HTTP_404_NOT_FOUND,
     ResourceUnavailableError: status.HTTP_409_CONFLICT,
     MembershipNotFoundError: status.HTTP_403_FORBIDDEN,
+    ReservationNotCancellableError: status.HTTP_409_CONFLICT,
+    ReservationNotApprovableError: status.HTTP_409_CONFLICT,
+    ReservationNotRejectableError: status.HTTP_409_CONFLICT,
+    ReservationReviewPermissionDeniedError: status.HTTP_403_FORBIDDEN,
 }
 
 

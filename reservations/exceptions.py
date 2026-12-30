@@ -24,3 +24,19 @@ class ResourceUnavailableError(ReservationError):
 
 class MembershipNotFoundError(ReservationError):
     pass
+
+
+class ReservationNotCancellableError(ReservationError):
+    pass
+
+
+class ReservationNotApprovableError(ReservationError):
+    pass
+
+
+class ReservationNotRejectableError(ReservationError):
+    pass
+
+
+class ReservationReviewPermissionDeniedError(ReservationError):
+    pass
